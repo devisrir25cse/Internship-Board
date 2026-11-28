@@ -2,8 +2,14 @@ const internshipList = document.getElementById("internshipList");
 const searchInput = document.getElementById("searchInput");
 const domainFilter = document.getElementById("domainFilter");
 
-let internships = [];
+const applicationForm = document.getElementById("applicationForm");
+const internshipSelect = document.getElementById("internshipId");
+const formMessage = document.getElementById("formMessage");
 
+let internships = [];
+let lastApplication = null;
+
+// LOAD INTERNSHIPS
 async function loadInternships() {
     internshipList.textContent = "Loading internships...";
 
@@ -16,16 +22,17 @@ async function loadInternships() {
 
         const result = await response.json();
 
-        internships = result.data;
-        loadInternshipOptions();
+        internships = result.data || [];
 
+        loadInternshipOptions();
         displayInternships();
 
     } catch (error) {
         internshipList.replaceChildren();
 
         const message = document.createElement("p");
-        message.textContent = "Unable to load internships. Please try again.";
+        message.textContent =
+            "Unable to load internships. Please try again.";
 
         const retryButton = document.createElement("button");
         retryButton.textContent = "Retry";
@@ -35,9 +42,9 @@ async function loadInternships() {
     }
 }
 
+// DISPLAY INTERNSHIPS
 function displayInternships() {
-
-    const searchText = searchInput.value.toLowerCase();
+    const searchText = searchInput.value.toLowerCase().trim();
     const selectedDomain = domainFilter.value;
 
     const filteredInternships = internships.filter(internship => {
@@ -78,22 +85,11 @@ function displayInternships() {
         type.textContent = "Type: " + internship.type;
 
         card.append(title, company, location, type);
-
         internshipList.appendChild(card);
     });
 }
 
-searchInput.addEventListener("input", displayInternships);
-domainFilter.addEventListener("change", displayInternships);
-
-loadInternships();
-const applicationForm = document.getElementById("applicationForm");
-
-const internshipSelect = document.getElementById("internshipId");
-
-const formMessage = document.getElementById("formMessage");
-
-// Load internships into dropdown
+// LOAD INTERNSHIP DROPDOWN
 function loadInternshipOptions() {
     internshipSelect.innerHTML =
         '<option value="">Choose Internship</option>';
@@ -108,8 +104,60 @@ function loadInternshipOptions() {
     });
 }
 
-// Application form validation
+// SEARCH AND FILTER
+searchInput.addEventListener("input", displayInternships);
+domainFilter.addEventListener("change", displayInternships);
+
+// APPLICATION SUBMISSION
+async function submitApplication(data) {
+
+    formMessage.textContent = "Submitting application...";
+
+    try {
+        const response = await fetch("/api/applications", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Submission failed");
+        }
+
+        formMessage.textContent =
+            "Application submitted successfully!";
+
+        applicationForm.reset();
+        lastApplication = null;
+
+    } catch (error) {
+
+        formMessage.textContent =
+            error.message || "Submission failed. Please try again.";
+
+        if (!lastApplication) {
+            return;
+        }
+
+        const retryButton = document.createElement("button");
+        retryButton.textContent = "Retry Submission";
+
+        retryButton.addEventListener("click", () => {
+            submitApplication(lastApplication);
+        }, { once: true });
+
+        formMessage.appendChild(document.createElement("br"));
+        formMessage.appendChild(retryButton);
+    }
+}
+
+// CLIENT-SIDE VALIDATION
 applicationForm.addEventListener("submit", async (event) => {
+
     event.preventDefault();
 
     const name = document.getElementById("applicantName").value.trim();
@@ -127,33 +175,21 @@ applicationForm.addEventListener("submit", async (event) => {
         return;
     }
 
-   try {
-    formMessage.textContent = "Submitting application...";
-
-    const response = await fetch("/api/applications", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            applicantName: name,
-            email: email,
-            internshipId: internshipId,
-            message: message
-        })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        throw new Error(result.message);
+    if (!internshipId) {
+        formMessage.textContent = "Please select an internship.";
+        return;
     }
 
-    formMessage.textContent = "Application submitted successfully!";
+    // Match backend field names
+    lastApplication = {
+        applicant_name: name,
+        email: email,
+        internship_id: Number(internshipId),
+        message: message
+    };
 
-    applicationForm.reset();
-
-} catch (error) {
-    formMessage.textContent = error.message || "Submission failed. Please try again.";
-}
+    await submitApplication(lastApplication);
 });
+
+// INITIAL LOAD
+loadInternships();
