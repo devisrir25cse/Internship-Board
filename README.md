@@ -250,3 +250,9 @@ The database stores internship and application information.
 ## Repository
 
 https://github.com/devisrir25cse/Internship-Board
+
+## Project Walkthrough Video
+
+Watch the Internship Board project demonstration:
+
+[Watch Walkthrough Video](https://drive.google.com/file/d/1wQcrxJ7S7Zbl_dWvYMdfU-061rPttvNe/view?usp=sharing)
