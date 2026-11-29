@@ -4,8 +4,9 @@
   "description": "",
   "main": "script.js",
   "scripts": {
-    "test": "jest --runInBand"
-},
+    "test": "jest --runInBand",
+    "start": "node server.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/devisrir25cse/Internship-Board.git"
