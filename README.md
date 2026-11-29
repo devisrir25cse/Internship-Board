@@ -245,7 +245,7 @@ The database stores internship and application information.
 
 ## Author
 
-**DEVI SRI R**
+**DEVISRI R**
 
 ## Repository
 
