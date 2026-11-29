@@ -17,14 +17,13 @@ app.use((req, res, next) => {
     const startTime = Date.now();
 
     res.on("finish", () => {
-        console.log(
-            `${new Date().toISOString()} | ${req.method} ${req.originalUrl} | Status: ${res.statusCode} | ${Date.now() - startTime}ms`
-        );
+        console.log("REQUEST:", req.method, req.originalUrl);
+        console.log("STATUS:", res.statusCode);
+        console.log("TIME:", Date.now() - startTime, "ms");
     });
 
     next();
 });
-
 
 // Static files
 app.use(express.static(path.join(__dirname, "public")));
@@ -379,8 +378,7 @@ app.delete("/api/internships/:id", (req, res) => {
 
 // POST submit application
 app.post("/api/applications", (req, res) => {
-    console.log("APPLICATION ROUTE WORKING");
-    console.log("REQUEST BODY:", req.body); 
+    console.log("APPLICATION ROUTE WORKING"); 
     
      const {
     applicant_name,
@@ -439,17 +437,11 @@ app.post("/api/applications", (req, res) => {
         application_id: result.lastInsertRowid
     });
 });
-// GET all applications
+// GET all applications - Restricted for security
 app.get("/api/applications", (req, res) => {
-    console.log("GET APPLICATIONS ROUTE HIT");
-    const applications = db
-        .prepare("SELECT * FROM applications ORDER BY id DESC")
-        .all();
-
-    res.status(200).json({
-        success: true,
-        total: applications.length,
-        data: applications
+    return res.status(403).json({
+        success: false,
+        message: "Access denied. Application records are private."
     });
 });
 
@@ -481,8 +473,9 @@ app.use((err, req, res, next) => {
 // Start server
 if (require.main === module) {
     console.log("INTERNSHIP BOARD SERVER STARTED");
-    app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
+
+    const server = app.listen(PORT, () => {
+        console.log("Server running on port " + PORT);
     });
 }
 
