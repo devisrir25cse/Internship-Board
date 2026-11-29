@@ -1,19 +1,20 @@
-# Internship Board – Secure Application Integration
+# Internship Board – Production-Ready Capstone
 
 A web-based Internship Board application built using Node.js, Express.js, SQLite, HTML, CSS, and JavaScript.
 
-This project allows users to view available internships, search and filter opportunities, and submit internship applications through a secure application form.
+The application allows users to explore available internship opportunities, search and filter listings, and submit applications through a secure application form.
 
 ## Features
 
 ### Frontend
 - Display available internships from the API.
 - Search and filter internship opportunities.
-- Show loading and error messages.
-- Retry when loading fails.
-- Application submission form.
+- Responsive design for desktop, tablet, and mobile screens.
+- Loading and error messages.
+- Retry functionality when loading fails.
+- Secure internship application form.
 - Client-side form validation.
-- Success and error messages.
+- Success and error notifications.
 
 ### Backend
 - REST API for internship management.
@@ -22,20 +23,28 @@ This project allows users to view available internships, search and filter oppor
 - Server-side input validation.
 - Pagination support.
 - SQLite database integration.
+- API health check endpoint.
+- Request logging with HTTP status codes and response times.
 
 ### Security
 - Helmet security headers.
 - API rate limiting.
 - Parameterized SQL queries.
 - JSON request size limit.
-- Server-side validation of user inputs.
+- Server-side input validation.
+- Centralized error handling.
+
+### Monitoring
+- Health check endpoint to verify API availability.
+- Request logs showing HTTP method, URL, status code, and response time.
+- Server startup status messages.
 
 ## Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | HTML | Frontend structure |
-| CSS | Frontend styling |
+| CSS | Styling and responsive design |
 | JavaScript | Frontend functionality |
 | Node.js | Backend runtime |
 | Express.js | REST API |
@@ -94,6 +103,13 @@ npm install
 node server.js
 ```
 
+Expected output:
+
+```text
+INTERNSHIP BOARD SERVER STARTED
+Server running on port 5000
+```
+
 ### 5. Open the application
 
 Visit:
@@ -121,6 +137,28 @@ http://localhost:5000
 | POST | `/api/applications` | Submit an application |
 | GET | `/api/applications` | View submitted applications |
 
+### Health Check API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check API health status |
+
+Example:
+
+```text
+http://localhost:5000/api/health
+```
+
+Expected response:
+
+```json
+{
+  "success": true,
+  "message": "Internship Board API is healthy",
+  "timestamp": "2026-11-29T04:16:16.987Z"
+}
+```
+
 ## Application Request Example
 
 ```json
@@ -142,6 +180,25 @@ Example:
 http://localhost:5000/api/internships?page=1&limit=5
 ```
 
+## Logging and Monitoring
+
+The application includes request logging middleware.
+
+It records:
+- Request timestamp.
+- HTTP method.
+- Requested URL.
+- HTTP response status.
+- Response time in milliseconds.
+
+Example log:
+
+```text
+2026-11-29T04:16:16.987Z | GET /api/health | Status: 200 | 3ms
+```
+
+The health check endpoint helps verify whether the API is running correctly.
+
 ## Security Implementation
 
 - Helmet adds security-related HTTP headers.
@@ -149,31 +206,42 @@ http://localhost:5000/api/internships?page=1&limit=5
 - Parameterized SQL queries help prevent SQL injection.
 - Server-side validation checks submitted application data.
 - JSON request size is limited to 10 KB.
+- Error handling middleware manages API errors.
 
 ## Testing
 
-Run the automated tests using:
+Run automated tests using:
 
 ```bash
 npm test
 ```
 
-### Test Results
+### Reported Test Results
 
-The current Jest test suite contains four passing tests:
+The existing Jest test suite contains four passing tests:
 
 1. GET internships should return HTTP 200.
 2. GET internships should return data.
 3. Invalid internship ID should return HTTP 404.
 4. Invalid pagination should return HTTP 400.
 
-**Current result: 4 tests passed, 0 failed.**
+**Reported result: 4 tests passed, 0 failed.**
+
+Refer to `TEST-REPORT.md` for the test report.
 
 ## Database
 
 The project uses SQLite with better-sqlite3 for database operations.
 
 The database stores internship and application information.
+
+## Future Enhancements
+
+- Cloud deployment.
+- User authentication and authorization.
+- Advanced internship search.
+- Admin dashboard improvements.
+- Enhanced monitoring and logging.
 
 ## Author
 
